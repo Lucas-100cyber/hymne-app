@@ -1,6 +1,7 @@
 
 import { BookOpen } from "lucide-react";
 import CategoryCard from "./CategoryCard";
+import { useSongLibrary } from "../context/SongLibraryContext";
 
 import altar from "../assets/categories/altar.jpg";
 import anthem from "../assets/categories/anthem.jpg";
@@ -58,6 +59,8 @@ export default function CategoryGrid({
   categories,
   onSelect,
 }) {
+  const { t } = useSongLibrary();
+
   if (!categories.length) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center">
@@ -67,7 +70,7 @@ export default function CategoryGrid({
         />
 
         <p className="font-medium text-gray-600">
-          No categories available.
+          {t("No categories available.")}
         </p>
       </div>
     );

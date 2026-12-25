@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { ChevronRight, Music2 } from "lucide-react";
+import { useSongLibrary } from "../context/SongLibraryContext";
 
 export default function CategoryCard({
   category,
@@ -9,6 +10,7 @@ export default function CategoryCard({
   onOpen,
 }) {
   const name = category.replaceAll("-", " ");
+  const { t } = useSongLibrary();
 
   return (
     <motion.article
@@ -47,7 +49,7 @@ export default function CategoryCard({
           )}
 
           <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold capitalize text-[#245C45] backdrop-blur">
-            Hymn category
+            {t("Hymn category")}
           </span>
         </div>
 
@@ -63,7 +65,7 @@ export default function CategoryCard({
             className="mt-2 line-clamp-2 text-sm leading-relaxed"
             style={{ color: "var(--app-muted)" }}
           >
-            Explore the hymns collected in this category.
+            {t("Explore the hymns collected in this category.")}
           </p>
 
           <div
@@ -72,7 +74,7 @@ export default function CategoryCard({
           >
             <span className="flex items-center gap-1.5">
               <Music2 size={14} />
-              {songCount} {songCount === 1 ? "hymn" : "hymns"}
+              {t(songCount === 1 ? "hymn" : "hymns")}
             </span>
           </div>
         </div>
@@ -86,7 +88,7 @@ export default function CategoryCard({
           className="text-sm font-semibold"
           style={{ color: "var(--app-muted)" }}
         >
-          Collection
+          {t("Collection")}
         </span>
 
         <button
@@ -94,7 +96,7 @@ export default function CategoryCard({
           onClick={onOpen}
           className="flex items-center gap-1 rounded-full bg-[#245C45] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#173D30]"
         >
-          Open
+          {t("Open")}
           <ChevronRight size={14} />
         </button>
       </div>

@@ -19,7 +19,12 @@ import { recordRecentlyOpened } from "../utils/recentSongs";
 import { H1, Subtitle } from "../components/TextSizes";
 import CompactHymnReader from "../components/CompactHymnReader";
 import { useBackNavigation } from "../context/BackNavigationContext";
-import { splitSongTitle } from "../utils/songTitle";
+import { useSongLibrary } from "../context/SongLibraryContext";
+import {
+  formatCategory,
+  formatLanguage,
+  splitSongTitle,
+} from "../utils/songTitle";
 
 const RECENT_SEARCH_KEY = "hymnbook-recent-searches";
 
@@ -31,6 +36,7 @@ export default function SearchTab() {
   const { registerBackHandler } = useBackNavigation();
 
   const [searchFocused, setSearchFocused] = useState(false);
+  const { t, recordReading } = useSongLibrary();
 
   // Load recent searches.
   const [recentSearches, setRecentSearches] = useState(() => {
@@ -211,6 +217,7 @@ export default function SearchTab() {
     setSearchFocused(false);
 
     recordRecentlyOpened(selected);
+    recordReading();
   };
 
   const closeSong = () => {
@@ -231,10 +238,10 @@ export default function SearchTab() {
 
       {/* Header */}
       <header>
-        <H1>Search Songs</H1>
+        <H1>{t("Search Songs")}</H1>
 
         <Subtitle>
-          Find songs quickly from your hymnbook collection.
+          {t("Find songs quickly from your hymnbook collection.")}
         </Subtitle>
       </header>
 
@@ -274,7 +281,7 @@ export default function SearchTab() {
               setSearchFocused(false);
             }
           }}
-          placeholder="Search title, number, lyrics or category..."
+          placeholder={t("Search title, number, lyrics or category...")}
           className="w-full rounded-[22px] border border-[#CFE0D4] bg-white py-[18px] pl-12 pr-12 text-sm font-medium text-gray-800 shadow-[0_12px_35px_-24px_rgba(36,92,69,0.65)] outline-none transition placeholder:text-gray-400 focus:border-[#245C45] focus:ring-4 focus:ring-[#245C45]/10"
         />
 
@@ -282,7 +289,7 @@ export default function SearchTab() {
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear search input"
+            aria-label={t("Clear search input")}
             className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100"
           >
             <X size={18} />
@@ -306,7 +313,7 @@ export default function SearchTab() {
                 <Clock3 size={16} className="text-[#245C45]" />
 
                 <span className="text-sm font-semibold text-gray-700">
-                  Recent searches
+                  {t("Recent searches")}
                 </span>
               </div>
 
@@ -318,7 +325,7 @@ export default function SearchTab() {
                   className="flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-600"
                 >
                   <Trash2 size={13} />
-                  Clear
+                  {t("Clear")}
                 </button>
               )}
 
@@ -333,11 +340,11 @@ export default function SearchTab() {
                 />
 
                 <p className="text-sm text-gray-500">
-                  No recent searches yet.
+                  {t("No recent searches yet.")}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
-                  Your previous searches will appear here.
+                  {t("Your previous searches will appear here.")}
                 </p>
 
               </div>
@@ -378,7 +385,9 @@ export default function SearchTab() {
                     }
                     className="w-full rounded-2xl border border-gray-200 bg-white py-3 text-sm font-semibold text-[#245C45] transition hover:bg-[#E1EEE5]"
                   >
-                    Show more ({filteredSongs.length - visibleLimit} remaining)
+                    {t("Show more ({count} remaining)", {
+                      count: filteredSongs.length - visibleLimit,
+                    })}
                   </button>
                 )}
               </div>
@@ -394,7 +403,7 @@ export default function SearchTab() {
 
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-600">
           <SlidersHorizontal size={16} />
-          Filter by language
+          {t("Filter by language")}
         </div>
 
         <div className="flex gap-2 overflow-x-auto pb-2">
@@ -413,7 +422,9 @@ export default function SearchTab() {
                   : "border border-gray-200 bg-white text-gray-600 hover:bg-[#E1EEE5]"
               }`}
             >
-              {language}
+              {language === "All"
+                ? t("All")
+                : language.charAt(0).toUpperCase() + language.slice(1)}
             </button>
           ))}
 
@@ -428,12 +439,14 @@ export default function SearchTab() {
 
           <div>
             <h2 className="font-bold text-gray-900">
-              {query ? "Search Results" : "All Songs"}
+              {t(query ? "Search Results" : "All Songs")}
             </h2>
 
             <p className="mt-1 text-xs text-gray-500">
-              {filteredSongs.length}{" "}
-              {filteredSongs.length === 1 ? "song" : "songs"} found
+              {t("{count} {unit} found", {
+                count: filteredSongs.length,
+                unit: t(filteredSongs.length === 1 ? "song" : "songs"),
+              })}
             </p>
           </div>
 
@@ -447,7 +460,7 @@ export default function SearchTab() {
               }}
               className="text-xs font-semibold text-[#245C45]"
             >
-              Reset filters
+              {t("Reset filters")}
             </button>
           )}
 
@@ -462,11 +475,11 @@ export default function SearchTab() {
             />
 
             <h3 className="font-semibold text-gray-800">
-              No songs found
+              {t("No songs found")}
             </h3>
 
             <p className="mt-2 text-sm text-gray-500">
-              Try another song title, number or keyword.
+              {t("Try another song title, number or keyword.")}
             </p>
 
           </div>
@@ -475,18 +488,40 @@ export default function SearchTab() {
 
             {filteredSongs.slice(0, visibleLimit).map((song) => {
               const title = splitSongTitle(song.title);
+              const languageLabel = t(formatLanguage(song.language));
+              const categoryLabel = t(formatCategory(song.category));
+              const languageCode =
+                {
+                  chichewa: "CHE",
+                  chitumbuka: "TUM",
+                }[song.language?.toLowerCase()] ||
+                languageLabel.slice(0, 3).toUpperCase();
 
               return (
-              <button
+              <motion.button
                 key={`${song.language}-${song.id}`}
                 type="button"
                 onClick={() => openSong(song)}
+                whileTap={{ scale: 0.99 }}
                 className="flex w-full items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 text-left transition hover:border-[#B5D3BD] hover:shadow-sm"
               >
 
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E1EEE5] font-bold text-[#245C45]">
-                  <span className="text-sm">
+                <div
+                  aria-label={t("Song {number}, {language}", {
+                    number: getSongNumber(song),
+                    language: languageLabel,
+                  })}
+                  className={`relative flex size-12 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl font-bold ${
+                    song.language?.toLowerCase() === "chitumbuka"
+                      ? "bg-[#E8E4F4] text-[#59447A]"
+                      : "bg-[#E1EEE5] text-[#245C45]"
+                  }`}
+                >
+                  <span className="text-sm leading-none">
                     {getSongNumber(song)}
+                  </span>
+                  <span className="mt-1 max-w-full truncate px-1 text-[7px] font-extrabold uppercase tracking-[0.08em] opacity-75">
+                    {languageCode}
                   </span>
                 </div>
 
@@ -503,8 +538,10 @@ export default function SearchTab() {
                   )}
 
                   <p className="mt-1 truncate text-xs text-gray-500">
-                    {song.category} · {song.language}
-                    {title.key ? ` · Key ${title.key}` : ""}
+                    {[categoryLabel, languageLabel].filter(Boolean).join(" · ")}
+                    {title.key
+                      ? ` · ${t("Key {key}", { key: title.key })}`
+                      : ""}
                   </p>
 
                 </div>
@@ -514,7 +551,7 @@ export default function SearchTab() {
                   className="shrink-0 text-gray-400"
                 />
 
-              </button>
+              </motion.button>
               );
             })}
 

@@ -15,7 +15,7 @@ import { recordRecentlyOpened } from "../utils/recentSongs";
 import { useBackNavigation } from "../context/BackNavigationContext";
 import { splitSongTitle } from "../utils/songTitle";
 export default function Favorites() {
-  const { favorites, toggleFavorite, clearFavorites, recordReading } =
+  const { favorites, toggleFavorite, clearFavorites, recordReading, t, theme } =
     useSongLibrary();
 
   const [selectedSong, setSelectedSong] = useState(null);
@@ -32,9 +32,11 @@ export default function Favorites() {
   const handleRemove = (song) => {
     askConfirmation(
       {
-        title: "Remove favourite?",
-        message: `Remove "${song.title}" from your favourites?`,
-        confirmText: "Remove",
+        title: t("Remove favorite?"),
+        message: t('Remove "{title}" from your favorites?', {
+          title: song.title,
+        }),
+        confirmText: t("Remove"),
       },
       () => {
         toggleFavorite(song);
@@ -51,9 +53,9 @@ export default function Favorites() {
 
     askConfirmation(
       {
-        title: "Clear favourites?",
-        message: "This will remove every song from your favourites.",
-        confirmText: "Clear all",
+        title: t("Clear favorites?"),
+        message: t("This will remove every song from your favorites."),
+        confirmText: t("Clear all"),
       },
       () => {
         clearFavorites();
@@ -82,10 +84,10 @@ export default function Favorites() {
       <div className="mb-7 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
-            Favourite Songs
+            {t("Favorite Songs")}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Your personally saved songs.
+            {t("Your personally saved songs.")}
           </p>
         </div>
 
@@ -96,7 +98,7 @@ export default function Favorites() {
             className="flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-500 hover:bg-red-100"
           >
             <Trash2 size={16} />
-            Clear all
+            {t("Clear all")}
           </button>
         )}
       </div>
@@ -110,22 +112,26 @@ export default function Favorites() {
           <motion.div
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="mx-auto mb-5 flex size-16 items-center justify-center rounded-full bg-[#FDEBEC] text-[#D84B4B]"
+            className={`mx-auto mb-5 flex size-16 items-center justify-center rounded-full ${
+              theme === "light"
+                ? "bg-[#FDEBEC] text-[#D84B4B]"
+                : "bg-[#3A2427] text-[#E68A8A]"
+            }`}
           >
             <Heart size={32} fill="currentColor" />
           </motion.div>
           <h2 className="text-xl font-bold text-gray-900">
-            Build your favourite collection
+            {t("Build your favorite collection")}
           </h2>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-gray-500">
-            Save hymns for quick access whenever you want to sing or read them again.
+            {t("Save hymns for quick access whenever you want to sing or read them again.")}
           </p>
 
           <div className="mx-auto mt-6 grid max-w-md gap-3 text-left">
             {[
-              ["1", "Find a hymn", "Browse a category or use Search."],
-              ["2", "Open the reader", "Tap a hymn to open the full lyrics."],
-              ["3", "Tap the heart", "The hymn will appear here automatically."],
+              ["1", t("Find a hymn"), t("Browse a category or use Search.")],
+              ["2", t("Open the reader"), t("Tap a hymn to open the full lyrics.")],
+              ["3", t("Tap the heart"), t("The hymn will appear here automatically.")],
             ].map(([step, title, text]) => (
               <motion.div
                 key={step}
@@ -173,7 +179,9 @@ export default function Favorites() {
                       </p>
                     )}
                     <p className="mt-1 text-xs capitalize text-gray-500">
-                      {song.language || "Song"}
+                      {song.language
+                        ? song.language.charAt(0).toUpperCase() + song.language.slice(1)
+                        : t("Song")}
                       {title.key ? ` · Key ${title.key}` : ""}
                     </p>
                   </button>
@@ -181,7 +189,7 @@ export default function Favorites() {
                   <button
                     type="button"
                     onClick={() => handleRemove(song)}
-                    aria-label="Remove favourite"
+                    aria-label={t("Remove favorite")}
                     className="rounded-xl p-2 text-red-400 hover:bg-red-50"
                   >
                     <Heart size={19} fill="currentColor" />
@@ -190,7 +198,7 @@ export default function Favorites() {
                   <button
                     type="button"
                     onClick={() => openSong(song)}
-                    aria-label="Open in hymn reader"
+                    aria-label={t("Open in hymn reader")}
                     className="rounded-xl p-2 text-gray-500 hover:bg-gray-100"
                   >
                     <ChevronRight size={20} />
@@ -206,8 +214,8 @@ export default function Favorites() {
         isOpen={Boolean(confirmation)}
         title={confirmation?.title}
         message={confirmation?.message}
-        confirmText={confirmation?.confirmText || "Confirm"}
-        cancelText="Cancel"
+        confirmText={confirmation?.confirmText || t("Confirm")}
+        cancelText={t("Cancel")}
         onCancel={() => setConfirmation(null)}
         onConfirm={() => {
           confirmation?.action?.();

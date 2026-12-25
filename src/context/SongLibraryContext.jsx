@@ -1,10 +1,5 @@
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import { isSupportedLanguage, translate } from "../utils/translations";
 
 const SongLibraryContext = createContext(null);
 const STORAGE_KEY = "song-library-data";
@@ -22,6 +17,7 @@ function getInitialLibrary() {
     knownSongs: [],
     readingDays: [],
     theme: "light",
+    appLanguage: "en",
   };
 
   try {
@@ -41,6 +37,9 @@ function getInitialLibrary() {
       theme: ["light", "dark", "amoled"].includes(parsed.theme)
         ? parsed.theme
         : "light",
+      appLanguage: isSupportedLanguage(parsed.appLanguage ?? parsed.language)
+        ? parsed.appLanguage ?? parsed.language
+        : "en",
     };
   } catch {
     return defaults;
@@ -56,19 +55,16 @@ export function SongLibraryProvider({ children }) {
 
   // Apply the selected theme globally.
   useEffect(() => {
-  const root = document.documentElement;
+    const root = document.documentElement;
 
-  root.setAttribute("data-theme", library.theme);
-  root.style.colorScheme =
-    library.theme === "light" ? "light" : "dark";
-}, [library.theme]);
-  const {
-    favorites,
-    playlists,
-    knownSongs,
-    readingDays,
-    theme,
-  } = library;
+    root.setAttribute("data-theme", library.theme);
+    root.style.colorScheme = library.theme === "light" ? "light" : "dark";
+    root.lang = library.appLanguage;
+  }, [library.theme, library.appLanguage]);
+  const { favorites, playlists, knownSongs, readingDays, theme, appLanguage } =
+    library;
+
+  const t = (message, values) => translate(appLanguage, message, values);
 
   const setTheme = (nextTheme) => {
     if (!["light", "dark", "amoled"].includes(nextTheme)) return;
@@ -76,6 +72,15 @@ export function SongLibraryProvider({ children }) {
     setLibrary((current) => ({
       ...current,
       theme: nextTheme,
+    }));
+  };
+
+  const setAppLanguage = (nextLanguage) => {
+    if (!isSupportedLanguage(nextLanguage)) return;
+
+    setLibrary((current) => ({
+      ...current,
+      appLanguage: nextLanguage,
     }));
   };
 
@@ -87,18 +92,13 @@ export function SongLibraryProvider({ children }) {
 
     setLibrary((current) => ({
       ...current,
-      favorites: current.favorites.some(
-        (item) => getSongKey(item) === key
-      )
-        ? current.favorites.filter(
-            (item) => getSongKey(item) !== key
-          )
+      favorites: current.favorites.some((item) => getSongKey(item) === key)
+        ? current.favorites.filter((item) => getSongKey(item) !== key)
         : [...current.favorites, song],
     }));
   };
 
-  const isKnown = (song) =>
-    knownSongs.includes(getSongKey(song));
+  const isKnown = (song) => knownSongs.includes(getSongKey(song));
 
   const toggleKnown = (song) => {
     const key = getSongKey(song);
@@ -144,36 +144,43 @@ export function SongLibraryProvider({ children }) {
     setLibrary((current) => ({ ...current, favorites: [] }));
   };
 
-  const createPlaylist = (name) => {
+  const createPlaylist = (name, song = null) => {
     const cleanName = name.trim();
-    if (!cleanName) return;
+    if (
+      !cleanName ||
+      playlists.some(
+        (playlist) =>
+          playlist.name.trim().toLocaleLowerCase() ===
+          cleanName.toLocaleLowerCase()
+      )
+    ) {
+      return false;
+    }
 
-    let created = false;
     const playlist = {
-      id: globalThis.crypto?.randomUUID?.() ??
+      id:
+        globalThis.crypto?.randomUUID?.() ??
         `playlist-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       name: cleanName,
-      songs: [],
+      songs: song ? [song] : [],
       createdAt: new Date().toISOString(),
     };
 
     setLibrary((current) => {
-      const duplicate = current.playlists.some(
+      const alreadyExists = current.playlists.some(
         (item) =>
-          item.name.trim().toLocaleLowerCase() ===
-          cleanName.toLocaleLowerCase()
+          item.name.trim().toLocaleLowerCase() === cleanName.toLocaleLowerCase()
       );
 
-      if (duplicate) return current;
+      if (alreadyExists) return current;
 
-      created = true;
       return {
         ...current,
         playlists: [...current.playlists, playlist],
       };
     });
 
-    return created;
+    return true;
   };
 
   const renamePlaylist = (playlistId, name) => {
@@ -183,9 +190,7 @@ export function SongLibraryProvider({ children }) {
     setLibrary((current) => ({
       ...current,
       playlists: current.playlists.map((playlist) =>
-        playlist.id === playlistId
-          ? { ...playlist, name: cleanName }
-          : playlist
+        playlist.id === playlistId ? { ...playlist, name: cleanName } : playlist
       ),
     }));
   };
@@ -211,9 +216,8 @@ export function SongLibraryProvider({ children }) {
           ? playlist.songs
           : [];
 
-        if (existingSongs.some(
-          (item) => getSongKey(item) === key
-        )) return playlist;
+        if (existingSongs.some((item) => getSongKey(item) === key))
+          return playlist;
 
         return {
           ...playlist,
@@ -232,9 +236,10 @@ export function SongLibraryProvider({ children }) {
         playlist.id === playlistId
           ? {
               ...playlist,
-              songs: playlist.songs.filter(
-                (item) => getSongKey(item) !== key
-              ),
+              songs: (Array.isArray(playlist.songs)
+                ? playlist.songs
+                : []
+              ).filter((item) => getSongKey(item) !== key),
             }
           : playlist
       ),
@@ -245,9 +250,7 @@ export function SongLibraryProvider({ children }) {
     setLibrary((current) => ({
       ...current,
       playlists: current.playlists.map((playlist) =>
-        playlist.id === playlistId
-          ? { ...playlist, songs: [] }
-          : playlist
+        playlist.id === playlistId ? { ...playlist, songs: [] } : playlist
       ),
     }));
   };
@@ -261,6 +264,9 @@ export function SongLibraryProvider({ children }) {
         readingDays,
         theme,
         setTheme,
+        appLanguage,
+        setAppLanguage,
+        t,
         isFavorite,
         toggleFavorite,
         clearFavorites,
@@ -285,9 +291,7 @@ export function useSongLibrary() {
   const context = useContext(SongLibraryContext);
 
   if (!context) {
-    throw new Error(
-      "useSongLibrary must be used inside SongLibraryProvider"
-    );
+    throw new Error("useSongLibrary must be used inside SongLibraryProvider");
   }
 
   return context;

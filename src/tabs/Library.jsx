@@ -16,15 +16,17 @@ import Chitumbuka from "./Chitumbuka";
 import Favorites from "./Favorites";
 import Playlists from "./Playlists";
 import { useBackNavigation } from "../context/BackNavigationContext";
+import { useSongLibrary } from "../context/SongLibraryContext";
 
 export default function Library() {
   const [activeId, setActiveId] = useState("chichewa");
   const { registerBackHandler } = useBackNavigation();
+  const { t } = useSongLibrary();
 
   const tabs = [
     ...songs.map((group) => ({
       id: group.language,
-      label: group.language,
+      label: group.language.charAt(0).toUpperCase() + group.language.slice(1),
       icon: Languages,
     })),
     {
@@ -65,7 +67,7 @@ export default function Library() {
         return <Playlists />;
 
       default:
-        return <p className="text-gray-500">Select a language.</p>;
+        return <p className="text-gray-500">{t("Select a language.")}</p>;
     }
   };
 
@@ -74,11 +76,11 @@ export default function Library() {
 
       {/* Header */}
       <header>
-        <Subtitle>YOUR COLLECTION</Subtitle>
-        <Title className="mt-1">Library</Title>
+        <Subtitle>{t("YOUR COLLECTION")}</Subtitle>
+        <Title className="mt-1">{t("Library")}</Title>
 
         <p className="text-gray-500 text-sm mt-2">
-          Explore songs, favourites and playlists.
+          {t("Explore songs, favorites and playlists.")}
         </p>
       </header>
 
@@ -104,7 +106,7 @@ export default function Library() {
               <Icon size={17} />
 
               <span className="capitalize">
-                {tab.label}
+                {t(tab.label)}
               </span>
             </button>
           );

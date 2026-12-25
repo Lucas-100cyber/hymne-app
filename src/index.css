@@ -176,6 +176,15 @@ body {
   border-color: var(--app-border);
 }
 
+:root[data-theme="amoled"] .recommended-song-list > :not(:last-child) {
+  border-color: #ffffff14;
+}
+
+:root[data-theme="amoled"] .amoled-active-nav {
+  color: #d9f2df;
+  background-color: #173524;
+}
+
 /* Text selection */
 ::selection {
   background-color: var(--app-soft);

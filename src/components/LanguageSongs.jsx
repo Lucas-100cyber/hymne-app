@@ -25,7 +25,9 @@ import { useBackNavigation } from "../context/BackNavigationContext";
 import { splitSongTitle } from "../utils/songTitle";
 
 function formatCategory(category) {
-  return category.replaceAll("-", " ");
+  return category
+    .replaceAll("-", " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function getSongNumber(song) {
@@ -36,6 +38,7 @@ export default function LanguageSongs({ language }) {
   const {
     isKnown,
     recordReading,
+    t,
   } = useSongLibrary();
 
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -104,9 +107,11 @@ export default function LanguageSongs({ language }) {
           transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="mb-6">
-            <H1>Categories</H1>
+            <H1>{t("Categories")}</H1>
             <Subtitle>
-              Explore {language} songs by category
+              {t("Explore {language} songs by category", {
+                language: t(language === "chichewa" ? "Chichewa" : "Chitumbuka"),
+              })}
             </Subtitle>
           </div>
 
@@ -117,7 +122,7 @@ export default function LanguageSongs({ language }) {
                 className="mx-auto mb-3 text-gray-300"
               />
               <p className="font-medium text-gray-600">
-                No categories available.
+                {t("No categories available.")}
               </p>
             </div>
           ) : (
@@ -151,14 +156,15 @@ export default function LanguageSongs({ language }) {
             "
           >
             <ChevronLeft size={20} />
-            All categories
+            {t("All categories")}
           </button>
 
           <div className="mb-6">
-            <H1>{formatCategory(selectedCategory)}</H1>
+            <H1>{t(formatCategory(selectedCategory))}</H1>
             <Subtitle>
-              {languageGroup?.categories?.[selectedCategory]?.length || 0}
-              {" "}songs available
+              {t("{count} songs available", {
+                count: languageGroup?.categories?.[selectedCategory]?.length || 0,
+              })}
             </Subtitle>
           </div>
 
@@ -206,7 +212,7 @@ export default function LanguageSongs({ language }) {
                       )}
 
                       <p className="mt-1 text-xs text-gray-500">
-                        Song No. {getSongNumber(song)}
+                        {t("Song No. {number}", { number: getSongNumber(song) })}
                         {title.key ? ` · Key ${title.key}` : ""}
                       </p>
                     </div>

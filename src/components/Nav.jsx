@@ -16,6 +16,7 @@ import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { AnimatePresence, motion } from "motion/react";
 import { useBackNavigation } from "../context/BackNavigationContext";
+import { useSongLibrary } from "../context/SongLibraryContext";
 
 import Library from "../tabs/Library";
 import SearchTab from "../tabs/SearchTab";
@@ -30,7 +31,9 @@ const tabs = [
 export default function Nav() {
   const [activeId, setActiveId] = useState("search");
   const activeIdRef = useRef("search");
+  const touchStartRef = useRef(null);
   const { runBackHandler } = useBackNavigation();
+  const { t } = useSongLibrary();
 
   const isNative = Capacitor.isNativePlatform();
 
@@ -42,6 +45,48 @@ export default function Nav() {
     activeIdRef.current = tabId;
     setActiveId(tabId);
   }, []);
+
+  const handleTouchStart = (event) => {
+    const target = event.target;
+    const ignored = target instanceof Element &&
+      target.closest(
+        "[data-swipe-ignore], input, textarea, select, [contenteditable='true'], .overflow-x-auto"
+      );
+
+    if (event.touches.length !== 1 || ignored) {
+      touchStartRef.current = null;
+      return;
+    }
+
+    touchStartRef.current = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (event) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+
+    if (!start || event.changedTouches.length !== 1) return;
+
+    const end = event.changedTouches[0];
+    const deltaX = end.clientX - start.x;
+    const deltaY = end.clientY - start.y;
+
+    if (Math.abs(deltaX) < 56 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) {
+      return;
+    }
+
+    const currentIndex = tabs.findIndex(
+      (tab) => tab.id === activeIdRef.current
+    );
+    const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+
+    if (nextIndex >= 0 && nextIndex < tabs.length) {
+      navigateTo(tabs[nextIndex].id);
+    }
+  };
 
   const navigateBack = useCallback(() => {
     if (runBackHandler()) return true;
@@ -132,7 +177,14 @@ export default function Nav() {
 
   return (
     <div className="min-h-screen app-theme">
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:px-6">
+      <main
+        className="mx-auto w-full max-w-6xl px-4 pt-6 pb-32 sm:px-6"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          touchStartRef.current = null;
+        }}
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeId}
@@ -158,11 +210,11 @@ export default function Nav() {
                 key={tab.id}
                 type="button"
                 onClick={() => navigateTo(tab.id)}
-                aria-label={tab.label}
+                aria-label={t(tab.label)}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-w-0  flex-col items-center justify-center gap-1 rounded-full px-4 py-2 transition-all duration-200 ${
                   isActive
-                    ? "min-w-20 text-[#2f483e] bg-[#E1EEE5] "
+                    ? "amoled-active-nav min-w-20 bg-[#E1EEE5] text-[#2f483e]"
                     : "text-gray-600 hover:bg-gray-50 hover:text-[#245C45]"
                 }`}
               >
@@ -173,7 +225,9 @@ export default function Nav() {
 
                 <span
                   className={`text-xs ${
-                    isActive ? "w-3 h-3 rounded-full bg-[#2f483e]" : "font-medium"
+                    isActive
+                      ? "h-3 w-3 rounded-full bg-[#2f483e]"
+                      : "font-medium"
                   }`}
                 >
                 </span>

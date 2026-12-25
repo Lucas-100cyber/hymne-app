@@ -1,6 +1,7 @@
 
 import { AlertTriangle, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useSongLibrary } from "../context/SongLibraryContext";
 
 export default function ConfirmModal({
   isOpen,
@@ -11,6 +12,8 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const { t } = useSongLibrary();
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -38,7 +41,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Close"
+            aria-label={t("Close")}
             className="rounded-full p-2 text-gray-400 hover:bg-gray-100"
           >
             <X size={19} />
