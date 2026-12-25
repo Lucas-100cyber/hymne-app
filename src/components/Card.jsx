@@ -1,14 +1,20 @@
-
-export default function Card({ children, onClick, className = "", variant = "" }) {
-  const variantStyles = {
-    songs:
-      "cursor-pointer border border-white/10 bg-slate-900/70 p-4 shadow-lg shadow-slate-950/20 transition duration-200 hover:border-emerald-400/40 hover:bg-slate-800/90",
+export default function Card({
+  children,
+  onClick,
+  className = "",
+  variant = "default",
+}) {
+  const styles = {
+    default: "bg-white border border-gray-100",
+    categories: "bg-[#245C45] text-white",
+    featured: "bg-[#173D30] text-white",
   };
 
-  const selectedVariant = variantStyles[variant] || "";
-
   return (
-    <div onClick={onClick} className={`flex flex-col rounded-2xl ${className} ${selectedVariant}`.trim()}>
+    <div
+      onClick={onClick}
+      className={`rounded-3xl shadow-sm p-5 ${styles[variant] || styles.default} ${className}`}
+    >
       {children}
     </div>
   );

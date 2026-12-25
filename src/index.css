@@ -1,1 +1,203 @@
+
 @import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap");
+
+/* =================================
+   THEME VARIABLES
+================================= */
+
+/* Light theme */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --app-bg: #F5F6F7;
+  --app-card: #FFFFFF;
+  --app-text: #1F2937;
+  --app-muted: #6B7280;
+  --app-border: #E5E7EB;
+  --app-accent: #245C45;
+  --app-soft: #E1EEE5;
+}
+
+/* Dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --app-bg: #121A16;
+  --app-card: #1C2922;
+  --app-text: #F3F7F3;
+  --app-muted: #A4B2A8;
+  --app-border: #35463B;
+  --app-accent: #8BC5A0;
+  --app-soft: #293E31;
+}
+
+/* AMOLED theme */
+:root[data-theme="amoled"] {
+  color-scheme: dark;
+
+  --app-bg: #000000;
+  --app-card: #090909;
+  --app-text: #FFFFFF;
+  --app-muted: #A3A3A3;
+  --app-border: #262626;
+  --app-accent: #8BC5A0;
+  --app-soft: #14251A;
+}
+
+/* =================================
+   GLOBAL APP STYLING
+================================= */
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--app-bg);
+  color: var(--app-text);
+  font-family: "Nunito", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.app-theme {
+  min-height: 100vh;
+  background-color: var(--app-bg);
+  color: var(--app-text);
+}
+
+/* =================================
+   REUSABLE THEME CLASSES
+================================= */
+
+.theme-card {
+  background-color: var(--app-card);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.theme-muted {
+  color: var(--app-muted);
+}
+
+.theme-accent {
+  color: var(--app-accent);
+}
+
+.theme-soft {
+  background-color: var(--app-soft);
+}
+
+.theme-border {
+  border-color: var(--app-border);
+}
+
+/* =================================
+   GLOBAL DARK / AMOLED OVERRIDES
+================================= */
+
+/* White surfaces */
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="amoled"] .bg-white,
+:root[data-theme="dark"] .bg-white\/95,
+:root[data-theme="amoled"] .bg-white\/95,
+:root[data-theme="dark"] .bg-white\/90,
+:root[data-theme="amoled"] .bg-white\/90 {
+  background-color: var(--app-card) !important;
+}
+
+/* Main text */
+:root[data-theme="dark"] .text-gray-900,
+:root[data-theme="dark"] .text-gray-800,
+:root[data-theme="dark"] .text-gray-700,
+:root[data-theme="amoled"] .text-gray-900,
+:root[data-theme="amoled"] .text-gray-800,
+:root[data-theme="amoled"] .text-gray-700 {
+  color: var(--app-text) !important;
+}
+
+/* Secondary text */
+:root[data-theme="dark"] .text-gray-600,
+:root[data-theme="dark"] .text-gray-500,
+:root[data-theme="dark"] .text-gray-400,
+:root[data-theme="amoled"] .text-gray-600,
+:root[data-theme="amoled"] .text-gray-500,
+:root[data-theme="amoled"] .text-gray-400 {
+  color: var(--app-muted) !important;
+}
+
+/* Borders */
+:root[data-theme="dark"] .border-gray-100,
+:root[data-theme="dark"] .border-gray-200,
+:root[data-theme="dark"] .border-gray-300,
+:root[data-theme="amoled"] .border-gray-100,
+:root[data-theme="amoled"] .border-gray-200,
+:root[data-theme="amoled"] .border-gray-300 {
+  border-color: var(--app-border) !important;
+}
+
+/* Light grey surfaces */
+:root[data-theme="dark"] .bg-gray-50,
+:root[data-theme="dark"] .bg-gray-100,
+:root[data-theme="amoled"] .bg-gray-50,
+:root[data-theme="amoled"] .bg-gray-100 {
+  background-color: var(--app-soft) !important;
+}
+
+/* Inputs */
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select,
+:root[data-theme="amoled"] input,
+:root[data-theme="amoled"] textarea,
+:root[data-theme="amoled"] select {
+  background-color: var(--app-card);
+  color: var(--app-text);
+  border-color: var(--app-border);
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder,
+:root[data-theme="amoled"] input::placeholder,
+:root[data-theme="amoled"] textarea::placeholder {
+  color: var(--app-muted);
+}
+
+/* Dividers */
+:root[data-theme="dark"] .divide-gray-100 > :not(:last-child),
+:root[data-theme="amoled"] .divide-gray-100 > :not(:last-child) {
+  border-color: var(--app-border);
+}
+
+/* Text selection */
+::selection {
+  background-color: var(--app-soft);
+  color: var(--app-text);
+}
+
+:root[data-theme="dark"] .chorus-highlight {
+  background-color: #293E31;
+  border-color: #456B50;
+}
+
+:root[data-theme="dark"] .chorus-highlight h3,
+:root[data-theme="dark"] .chorus-highlight p {
+  color: #D9F2DF;
+}
+
+:root[data-theme="amoled"] .chorus-highlight {
+  background-color: #14251A;
+  border-color: #31563A;
+}
+
+:root[data-theme="amoled"] .chorus-highlight h3,
+:root[data-theme="amoled"] .chorus-highlight p {
+  color: #D9F2DF;
+}
