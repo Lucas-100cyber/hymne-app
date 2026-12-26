@@ -74,6 +74,7 @@ export default function CategoryCard({
           >
             <span className="flex items-center gap-1.5">
               <Music2 size={14} />
+              <span className="font-semibold tabular-nums">{songCount}</span>
               {t(songCount === 1 ? "hymn" : "hymns")}
             </span>
           </div>
