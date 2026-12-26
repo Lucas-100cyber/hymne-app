@@ -1,16 +1,3 @@
-# React + Vite
+# Nyimbo Za Chitsitsimutso
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Existing hymn apps locked out modern Android users—especially devices on Android 12 and above—and remained static with limited search, minimal interactivity, no language switching, and no desktop or browser access. Driven by that gap, I used an indexed PDF hymnal to extract and structure the collection with categories, languages, and keys, then built **Nyimbo Za Chitsitsimutso** as a responsive web and Capacitor app that works across phones, tablets, browsers, and desktops. [Chitsitsimutso by MAG press.pdf](./src/assets/Chitsitsimutso%20by%20%20MAG%20press.pdf)
