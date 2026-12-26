@@ -80,7 +80,7 @@ export default function Favorites() {
   }, [selectedSong, registerBackHandler]);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 pb-28">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-6 pb-28 lg:px-0 lg:py-0 lg:pb-0">
       <div className="mb-7 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
@@ -150,7 +150,7 @@ export default function Favorites() {
           </div>
         </motion.div>
       ) : (
-        <div className="space-y-3">
+        <div className="song-card-grid">
           {favorites.map((song) => {
             const key = getSongKey(song);
             const title = splitSongTitle(song.title);
@@ -170,7 +170,7 @@ export default function Favorites() {
                     onClick={() => openSong(song)}
                     className="min-w-0 flex-1 text-left"
                   >
-                    <h3 className="truncate font-semibold text-gray-900">
+                    <h3 className="line-clamp-2 font-semibold text-gray-900">
                       {title.localTitle}
                     </h3>
                     {title.englishTitle && (

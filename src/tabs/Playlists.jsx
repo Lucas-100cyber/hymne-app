@@ -157,7 +157,7 @@ export default function Playlists() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-6 pb-28">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-6 pb-28 lg:px-0 lg:py-0 lg:pb-0">
       <div className="mb-7 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">
@@ -237,7 +237,7 @@ export default function Playlists() {
           </p>
         </motion.div>
       ) : (
-        <div className="space-y-4">
+        <div className="song-card-grid">
           {playlists.map((playlist) => {
             const isExpanded = expandedPlaylist === playlist.id;
             const playlistSongs = playlist.songs || [];
@@ -339,7 +339,7 @@ export default function Playlists() {
                           </p>
                         </div>
                       ) : (
-                        <div className="space-y-2">
+                        <div className="song-card-grid">
                           {playlistSongs.map((song) => {
                             const key = getSongKey(song);
                             const title = splitSongTitle(song.title);
@@ -365,7 +365,7 @@ export default function Playlists() {
                                     onClick={() => openSong(song)}
                                     className="min-w-0 flex-1 text-left"
                                   >
-                                    <p className="truncate text-sm font-semibold text-gray-800">
+                                    <p className="line-clamp-2 text-sm font-semibold text-gray-800">
                                       {title.localTitle}
                                     </p>
                                     {title.englishTitle && (

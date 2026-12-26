@@ -234,7 +234,7 @@ export default function SearchTab() {
   }, [selectedSong, registerBackHandler]);
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-7 pb-28">
+    <div className="mx-auto w-full max-w-[1200px] space-y-7 pb-28 lg:pb-0">
 
       {/* Header */}
       <header>
@@ -245,14 +245,15 @@ export default function SearchTab() {
         </Subtitle>
       </header>
 
-      {/* Search bar */}
-      <motion.div
-        animate={searchFocused
-          ? { y: -2, scale: 1.01 }
-          : { y: 0, scale: 1 }}
-        transition={{ type: "spring", stiffness: 300, damping: 24 }}
-        className="relative"
-      >
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        {/* Search bar */}
+        <motion.div
+          animate={searchFocused
+            ? { y: -2, scale: 1.01 }
+            : { y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+          className={`relative min-w-0 flex-1 ${searchFocused ? "z-40" : ""}`}
+        >
 
         <motion.div
           animate={searchFocused
@@ -298,13 +299,13 @@ export default function SearchTab() {
 
         {/* Recent searches dropdown */}
         <AnimatePresence>
-          {searchFocused && !query.trim() && (
+          {searchFocused && !query.trim() && recentSearches.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{ y: -8 }}
+            animate={{ y: 0 }}
+            exit={{ y: -6 }}
             transition={{ duration: 0.18 }}
-            className="absolute left-0 right-0 top-full z-30 mt-3 overflow-hidden rounded-[22px] border border-[#CFE0D4] bg-white shadow-[0_18px_45px_-20px_rgba(36,92,69,0.45)]"
+            className="theme-card absolute inset-x-0 top-full z-50 mt-3 w-full overflow-hidden rounded-[22px] shadow-[0_12px_28px_rgba(0,0,0,0.12)]"
           >
 
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
@@ -331,82 +332,44 @@ export default function SearchTab() {
 
             </div>
 
-            {recentSearches.length === 0 ? (
-              <div className="px-4 py-7 text-center">
-
-                <Search
-                  size={25}
-                  className="mx-auto mb-2 text-gray-300"
-                />
-
-                <p className="text-sm text-gray-500">
-                  {t("No recent searches yet.")}
-                </p>
-
-                <p className="mt-1 text-xs text-gray-400">
-                  {t("Your previous searches will appear here.")}
-                </p>
-
-              </div>
-            ) : (
-              <div className="max-h-64 overflow-y-auto p-2">
-
-                {recentSearches.map((term, index) => (
-                  <button
-                    key={`${term}-${index}`}
-                    type="button"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => selectRecentSearch(term)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-gray-50"
-                  >
-
-                    <Clock3
-                      size={16}
-                      className="shrink-0 text-gray-400"
-                    />
-
-                    <span className="min-w-0 flex-1 truncate text-sm text-gray-700">
-                      {term}
-                    </span>
-
-                    <ArrowUpRight
-                      size={16}
-                      className="shrink-0 text-gray-400"
-                    />
-
-                  </button>
-                ))}
-
-                {filteredSongs.length > visibleLimit && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleLimit((limit) => limit + 100)
-                    }
-                    className="w-full rounded-2xl border border-gray-200 bg-white py-3 text-sm font-semibold text-[#245C45] transition hover:bg-[#E1EEE5]"
-                  >
-                    {t("Show more ({count} remaining)", {
-                      count: filteredSongs.length - visibleLimit,
-                    })}
-                  </button>
-                )}
-              </div>
-            )}
+            <div className="max-h-64 overflow-y-auto p-2">
+              {recentSearches.map((term, index) => (
+                <button
+                  key={`${term}-${index}`}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => selectRecentSearch(term)}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-gray-50"
+                >
+                  <Clock3
+                    size={16}
+                    className="shrink-0 text-gray-400"
+                  />
+                  <span className="min-w-0 flex-1 truncate text-sm text-gray-700">
+                    {term}
+                  </span>
+                  <ArrowUpRight
+                    size={16}
+                    className="shrink-0 text-gray-400"
+                  />
+                </button>
+              ))}
+            </div>
           </motion.div>
           )}
         </AnimatePresence>
 
-      </motion.div>
+        </motion.div>
 
-      {/* Language filters */}
-      <section>
+        {/* Language filters */}
+        <section className="min-w-0 lg:shrink-0">
 
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-600">
           <SlidersHorizontal size={16} />
           {t("Filter by language")}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className="flex gap-2 overflow-x-auto pb-2 lg:pb-0">
 
           {languages.map((language) => (
             <button
@@ -430,7 +393,8 @@ export default function SearchTab() {
 
         </div>
 
-      </section>
+        </section>
+      </div>
 
       {/* Search results */}
       <section>
@@ -484,7 +448,8 @@ export default function SearchTab() {
 
           </div>
         ) : (
-          <div className="space-y-3">
+          <>
+          <div className="song-card-grid">
 
             {filteredSongs.slice(0, visibleLimit).map((song) => {
               const title = splitSongTitle(song.title);
@@ -527,7 +492,7 @@ export default function SearchTab() {
 
                 <div className="min-w-0 flex-1">
 
-                  <h3 className="truncate font-bold text-gray-800">
+                  <h3 className="line-clamp-2 font-bold text-gray-800">
                     {title.localTitle}
                   </h3>
 
@@ -556,6 +521,18 @@ export default function SearchTab() {
             })}
 
           </div>
+          {filteredSongs.length > visibleLimit && (
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((limit) => limit + 100)}
+              className="theme-card theme-accent mx-auto mt-5 block rounded-2xl px-6 py-3 text-sm font-semibold shadow-sm transition hover:bg-[#E1EEE5]"
+            >
+              {t("Show more ({count} remaining)", {
+                count: filteredSongs.length - visibleLimit,
+              })}
+            </button>
+          )}
+          </>
         )}
 
       </section>

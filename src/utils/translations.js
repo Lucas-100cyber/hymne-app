@@ -156,6 +156,7 @@ const translations = {
     "Mark as known": "Ikani chizindikiro chakuti ndikuidziwa",
     "Chorus": "Chorus",
     "Verse {number}": "Ndime {number}",
+    "Jump to section": "Pitani ku gawo",
     "Lyrics are not available for this song.": "Mawu a nyimboyi palibe.",
   },
   tum: {
@@ -313,6 +314,7 @@ const translations = {
     "Mark as known": "Yikani kuti nkhumanya",
     "Chorus": "Chorus",
     "Verse {number}": "Chigaŵa {number}",
+    "Jump to section": "Lutani ku chigaŵa",
     "Lyrics are not available for this song.": "Mazgu gha sumu iyi palije.",
   },
 };

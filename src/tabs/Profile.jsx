@@ -27,6 +27,13 @@ import {
   splitSongTitle,
 } from "../utils/songTitle";
 
+const weekdayKeys = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const weekdayAbbreviations = {
+  en: ["M", "T", "W", "T", "F", "S", "S"],
+  ny: ["Lo", "Wi", "Ta", "Na", "Sa", "We", "Mu"],
+  tum: ["Ma", "Wi", "Ta", "Na", "Kh", "Su", "Ba"],
+};
+
 export default function Profile() {
   const {
     theme,
@@ -41,7 +48,9 @@ export default function Profile() {
   } = useSongLibrary();
 
   const [selectedSong, setSelectedSong] = useState(null);
-  const [streakExpanded, setStreakExpanded] = useState(false);
+  const [streakExpanded, setStreakExpanded] = useState(() =>
+    window.matchMedia("(min-width: 1024px)").matches
+  );
   const [recommendationOffset, setRecommendationOffset] = useState(0);
   const [languageMenuOpen, setLanguageMenuOpen] = useState(false);
   const languagePickerRef = useRef(null);
@@ -71,9 +80,10 @@ export default function Profile() {
     knownSongs.includes(getSongKey(song))
   ).length;
 
-  const percentage = uniqueSongs.length
-    ? Math.round((knownCount / uniqueSongs.length) * 100)
-    : 0;
+  const percentage =
+    uniqueSongs.length && knownCount > 0
+      ? Math.max(1, Math.round((knownCount / uniqueSongs.length) * 100))
+      : 0;
 
   // Recommend songs that haven't been marked as known.
   const recommendationPool = uniqueSongs.filter(
@@ -100,11 +110,8 @@ export default function Profile() {
     date.setDate(today.getDate() - ((day + 6) % 7) + index);
 
     return {
-      label: t(
-        ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
-          (date.getDay() + 6) % 7
-        ]
-      ),
+      label: weekdayAbbreviations[appLanguage][(date.getDay() + 6) % 7],
+      fullLabel: t(weekdayKeys[(date.getDay() + 6) % 7]),
       date: date.toLocaleDateString("en-CA"),
       active: readingDays.includes(
         date.toLocaleDateString("en-CA")
@@ -135,6 +142,8 @@ export default function Profile() {
       ? "Chitumbuka"
       : "English";
   const isAmoled = theme === "amoled";
+  const recommendationHoverClass =
+    theme === "light" ? "hover:bg-gray-50" : "hover:bg-white/[0.06]";
 
   const streakCardClass = isAmoled
     ? "border-[#31563A] bg-[#0B140E]"
@@ -191,10 +200,10 @@ export default function Profile() {
   }, [selectedSong, streakExpanded, registerBackHandler]);
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-6 pb-8 lg:pr-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.85fr)]">
 
       {/* PROFILE HEADER */}
-      <section>
+      <section className="lg:col-span-2">
         <p className="text-sm font-medium text-[#245C45]">
           {t("YOUR SPACE")}
         </p>
@@ -213,7 +222,7 @@ export default function Profile() {
         type="button"
         onClick={() => setStreakExpanded((value) => !value)}
         whileTap={{ scale: 0.985 }}
-        className={`relative w-full overflow-hidden rounded-[28px] border p-5 text-left shadow-[0_16px_40px_-24px_rgba(36,92,69,0.55)] ${streakCardClass}`}
+        className={`relative w-full overflow-hidden rounded-[28px] border p-5 text-left shadow-[0_16px_40px_-24px_rgba(36,92,69,0.55)] lg:col-start-1 lg:row-start-2 lg:self-start ${streakCardClass}`}
         aria-expanded={streakExpanded}
       >
         <div className={`absolute -right-10 -top-12 size-36 rounded-full border-[18px] ${isAmoled ? "border-[#8BC5A0]/10" : "border-white/35"}`} />
@@ -246,7 +255,7 @@ export default function Profile() {
           </div>
 
           <span
-            className={`flex size-10 shrink-0 items-center justify-center rounded-full border shadow-sm ${
+            className={`flex size-10 shrink-0 self-center items-center justify-center rounded-full border shadow-sm ${
               isAmoled
                 ? "border-[#31563A] bg-[#111813] text-[#A9D6B5]"
                 : "border-[#BCD2C3] bg-white/65 text-[#245C45]"
@@ -280,6 +289,7 @@ export default function Profile() {
                   <div key={day.date} className="text-center">
                     <motion.div
                       whileHover={{ y: -2 }}
+                      title={day.fullLabel}
                       className={`mx-auto flex size-8 items-center justify-center rounded-full text-xs font-bold ${
                         day.active
                           ? "bg-[#245C45] text-white"
@@ -288,7 +298,7 @@ export default function Profile() {
                             : "border border-[#BBD2C3] bg-white/55 text-[#789083]"
                       }`}
                     >
-                      {day.label.slice(0, 1)}
+                      {day.label}
                     </motion.div>
                   </div>
                 ))}
@@ -331,7 +341,7 @@ export default function Profile() {
       </motion.button>
 
       {/* RECOMMENDATIONS */}
-      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm lg:col-start-2 lg:row-start-2">
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-bold text-gray-900">
@@ -370,7 +380,7 @@ export default function Profile() {
                 key={getSongKey(song)}
                 type="button"
                 onClick={() => handleOpenSong(song)}
-                className="flex w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-gray-50"
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 py-3 text-left transition-colors ${recommendationHoverClass}`}
               >
                 <div className="min-w-0">
                   {(() => {
@@ -415,7 +425,7 @@ export default function Profile() {
       </section>
 
       {/* APPEARANCE */}
-      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm lg:hidden">
         <h2 className="font-bold text-gray-900">
           {t("Appearance")}
         </h2>
@@ -454,7 +464,7 @@ export default function Profile() {
       </section>
 
       {/* LANGUAGE */}
-      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm">
+      <section className="rounded-3xl border border-gray-100 bg-white p-5 shadow-sm lg:hidden">
         <h2 className="font-bold text-gray-900">{t("Language")}</h2>
         <p className="mb-4 mt-1 text-sm text-gray-500">
           {t("Choose your app language.")}

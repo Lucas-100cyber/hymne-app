@@ -168,7 +168,7 @@ export default function LanguageSongs({ language }) {
             </Subtitle>
           </div>
 
-          <div className="space-y-3">
+          <div className="song-card-grid">
             {(languageGroup?.categories?.[selectedCategory] || []).map(
               (song) => {
                 const songWithLanguage = {
@@ -201,7 +201,7 @@ export default function LanguageSongs({ language }) {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-bold capitalize text-gray-800">
+                      <h3 className="line-clamp-2 font-bold capitalize text-gray-800">
                         {title.localTitle}
                       </h3>
 
